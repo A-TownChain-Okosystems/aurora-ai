@@ -3,12 +3,13 @@
 **Status:** PROPOSED — documentation-only integration design  
 **Owner:** `aurora-ai`  
 **External provider:** Hugging Face Hub and Jobs  
+**User-provided Hugging Face profile/namespace:** `A-TownChain` (identity and namespace type still require live verification)  
 **Target:** bidirectional model workflow (Hub download + controlled publication)  
 **Baseline branch:** `main`  
 **Baseline commit:** `e05b172b9fe65a5fd7b5e27f8c77558422e67cf6`  
 **Created:** 2026-12-06
 
-> This document is a proposal for review. It does not ratify a new ATC standard, authorize a training run, grant Hugging Face permissions, or claim that a live Hugging Face account is connected.
+> This document is a proposal for review. The namespace string above was supplied by the user; it has not yet been verified as an accessible Hugging Face user account or organization. This document does not ratify a new ATC standard, authorize a training run, grant Hugging Face permissions, or claim that a live account is connected.
 
 ## 1. Decision summary
 
@@ -64,7 +65,8 @@ aurora-ai repository: existing AI / integration boundary
                                      |
                         explicit publish promotion
                                      v
-                         private HF model repository
+                 private model repo under A-TownChain
+                 (after namespace verification)
 
 a-townchain-ecosystem: audit evidence / governance / release record
 ```
@@ -198,7 +200,7 @@ Status vocabulary must remain explicit: `IMPLEMENTED`, `TESTED`, `CI_VERIFIED`, 
 
 ## 10. Explicit blockers before activation
 
-- Hugging Face account and organization/namespace are not yet confirmed.
+- User-provided namespace `A-TownChain` must be verified as an accessible Hugging Face user account or organization; organization ownership and write permissions are not yet established.
 - No token scopes or secrets have been provisioned or verified.
 - GPU flavor, training budget and available credits are unknown.
 - Exact training target/base model and approved dataset revisions are not yet bound to this integration.
@@ -208,15 +210,16 @@ Status vocabulary must remain explicit: `IMPLEMENTED`, `TESTED`, `CI_VERIFIED`, 
 
 ## 11. Implementation sequence
 
-1. Ratify this design and confirm Hugging Face namespace, target model repository and budget.
-2. Audit current Python AI/model-loading implementation and identify the single canonical integration point.
-3. Create fine-grained read and publish tokens; provision them as separate encrypted Hugging Face Job secrets.
-4. Implement a read-only Hub connectivity/provenance smoke test.
-5. Implement pinned dataset/model import and integrity validation.
-6. Run a small non-production smoke training/evaluation job.
-7. Implement separate publication promotion and post-upload verification.
-8. Add CI/security gates and evidence records.
-9. Update `atc-standards` only through its formal standards process if new normative requirements are needed; record cross-repo evidence in `a-townchain-ecosystem`.
+1. Verify the `A-TownChain` Hugging Face namespace and whether it is a user account or organization; confirm administrative/write access.
+2. Ratify this design and confirm the target model repository and budget.
+3. Audit current Python AI/model-loading implementation and identify the single canonical integration point.
+4. Create fine-grained read and publish tokens; provision them as separate encrypted Hugging Face Job secrets.
+5. Implement a read-only Hub connectivity/provenance smoke test.
+6. Implement pinned dataset/model import and integrity validation.
+7. Run a small non-production smoke training/evaluation job.
+8. Implement separate publication promotion and post-upload verification.
+9. Add CI/security gates and evidence records.
+10. Update `atc-standards` only through its formal standards process if new normative requirements are needed; record cross-repo evidence in `a-townchain-ecosystem`.
 
 ## 12. Current verification statement
 
@@ -224,4 +227,4 @@ At the time this proposal was prepared, GitHub `main` was observed at:
 
 `e05b172b9fe65a5fd7b5e27f8c77558422e67cf6`
 
-The repository README confirms the six existing Aurora component areas and the non-TCB boundary. This proposal is documentation-only. No Hugging Face account connection, credential creation, training run, model upload, implementation change or runtime verification is claimed.
+The repository README confirms the six existing Aurora component areas and the non-TCB boundary. The user supplied `A-TownChain` as the Hugging Face profile name; account type, namespace existence/access and permissions remain unverified. This proposal is documentation-only. No Hugging Face account connection, credential creation, training run, model upload, implementation change or runtime verification is claimed.
