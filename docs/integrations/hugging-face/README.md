@@ -77,6 +77,8 @@ Hugging Face model access is an external dependency. The Aurora runtime must rem
 
 Never commit tokens to Git, source code, notebooks, Docker images, model cards, datasets, logs, command arguments, or ordinary environment files. Never paste tokens into chat.
 
+**Current credential risk (user-reported):** the existing Hugging Face token has full permissions. Its token type, exact scopes and live validity have not been independently inspected. Treat it as a high-privilege credential: do not inject it into training jobs, CI, notebooks or runtime services. Before activation, create narrowly scoped credentials for the required operations, verify them with read-only/limited tests, then revoke or rotate the broad token if it is no longer needed. If the broad token has been exposed outside the trusted secret manager, revoke it immediately. Never disclose its value.
+
 Use separate credentials and trust domains:
 
 | Credential / secret | Minimum scope | Where used |
@@ -201,7 +203,7 @@ Status vocabulary must remain explicit: `IMPLEMENTED`, `TESTED`, `CI_VERIFIED`, 
 ## 10. Explicit blockers before activation
 
 - User confirms `A-TownChain` is a personal Hugging Face profile, not an organization. Live profile accessibility, authentication and write permissions remain unverified.
-- No token scopes or secrets have been provisioned or verified.
+- User reports an existing full-permission Hugging Face token; its token type, scopes and validity are not independently verified. Do not use this broad token for training/runtime jobs. Fine-grained read, job-submission and publish credentials have not been provisioned or verified.
 - GPU flavor, training budget and available credits are unknown.
 - Exact training target/base model and approved dataset revisions are not yet bound to this integration.
 - Existing Python AI and model-loading paths require a source-level audit before code placement.
@@ -213,7 +215,7 @@ Status vocabulary must remain explicit: `IMPLEMENTED`, `TESTED`, `CI_VERIFIED`, 
 1. Verify live access to the personal `A-TownChain` Hugging Face profile and confirm the required repository-creation/write permissions.
 2. Ratify this design and confirm the target model repository and budget.
 3. Audit current Python AI/model-loading implementation and identify the single canonical integration point.
-4. Create fine-grained read and publish tokens; provision them as separate encrypted Hugging Face Job secrets.
+4. Replace the reported broad-permission token for automation with separate least-privilege credentials: read-only input access, job submission where required, and narrowly scoped publication. Provision them as separate encrypted Hugging Face Job secrets; revoke/rotate the broad token after migration if it is no longer required.
 5. Implement a read-only Hub connectivity/provenance smoke test.
 6. Implement pinned dataset/model import and integrity validation.
 7. Run a small non-production smoke training/evaluation job.
