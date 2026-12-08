@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: "20"}
+        with: {node-version: "22.22.2"}
       - name: npm install + test/build (SCR-0078)
         run: |
           set +e
@@ -88,13 +88,6 @@ jobs:
           rustup default stable
           rustc --version
           cargo --version
-      # Kein Root-Workspace: jedes Crate unter modules/ ist ein eigenes Paket und
-      # wird einzeln geprueft. Ein Fehler in einem Crate laesst den Job scheitern,
-      # aber erst nachdem alle Crates gelaufen sind, damit der Report vollstaendig
-      # ist (set +e je Gate, Gesamtergebnis am Ende).
-      # Formatierung ist blockierend fuer alle Crates. Der Altbestand ist seit dem
-      # Formatierungs-Commit vom 13.11.2026 bereinigt (agents, localization, memory),
-      # es gibt keine Ausnahmebehandlung mehr.
       - name: cargo fmt --check (jedes Crate)
         run: |
           set -euo pipefail
