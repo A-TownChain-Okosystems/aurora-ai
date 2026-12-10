@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   markdownlint:
-    uses: A-TownChain-Okosystems/.github/.github/workflows/reusable-markdownlint.yml@a41d9a938d00667e9a0915d66bc31b4a4fcc93f3
+    uses: A-TownChain-Okosystems/.github/.github/workflows/reusable-markdownlint.yml@1aff7994a4e9322accf3abb39f8eb6bd08f6a91e
     permissions:
       contents: read
