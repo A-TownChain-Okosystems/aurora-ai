@@ -1,6 +1,7 @@
 name: ATC Test Suite
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
 permissions:
@@ -12,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: "20"}
+        with: {node-version: "22.22.2"}
       - name: npm install + test/build (SCR-0078)
         run: |
           set +e
@@ -29,6 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - name: pytest ueber alle Requirements-Module (SCR-0078)
