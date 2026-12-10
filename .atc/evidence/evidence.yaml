@@ -6,7 +6,7 @@ schema_version: "1.0.0"
 repository: aurora-ai
 generated: "2026-09-10"
 generated_by: "SCR-0080 Enforcement-Welle (Aurora, Owner-P0-Definition 10.09. 12:21)"
-bound_commit: aa146d5916918f4b0e39aba25ab35a08bcd5a1a0
+bound_commit: f8b545e1c32d580a0d5f39a669f40436bbb0563b
 maturity_class: A          # A=substanziell B=Rebuild/Produkt C=Plattform/Anwendung
 r_level: null
 implementation:
@@ -29,8 +29,8 @@ canonical_role:                  # SCR-0080 P0-02: Single-Owner-per-Capability
   canonical: true
 test_run:
   workflow: ATC Test Suite
-  run_id: 48587047692
-  commit: aa146d5916918f4b0e39aba25ab35a08bcd5a1a0
-  timestamp: 2026-12-10T16:00:10.599241+00:00
+  run_id: 48587808918
+  commit: f8b545e1c32d580a0d5f39a669f40436bbb0563b
+  timestamp: 2026-12-10T16:03:44.905900+00:00
   result: PASS
   runner: github-actions
