@@ -29,16 +29,33 @@
 
 ## Deployment requirement
 
-Apply `migrations/0001_notion_oauth_transactions.sql` to the ATC-AI-Studio PostgreSQL database before enabling this build. The application runtime intentionally does not create schema objects. If the migration is absent, OAuth initiation/callback must fail closed.
+Apply `migrations/0001_notion_oauth_transactions.sql` to the ATC-AI-Studio PostgreSQL
+database before enabling this build. The application runtime intentionally does not
+create schema objects. If the migration is absent, OAuth initiation/callback must fail
+closed.
 
 ## Residual risks / blockers
 
-1. **Notion token at-rest encryption is not implemented in this change.** The existing `users.notion_access_token` column remains plaintext. Do not mark token custody as secure or this integration as production-ready. A separate change must define managed key custody, authenticated encryption, rotation, legacy-token migration and revocation.
-2. **Browser/session binding:** the random, expiring, single-use server-side state prevents predictable-state and replay behavior, but the current transaction is bound to the authenticated UID rather than a browser-session cookie. Add session binding if the deployment's session architecture supports it.
-3. **Google scopes:** the Sheets write scope remains broader than a single spreadsheet. Review whether a Drive file-scoped design can satisfy the API behavior without breaking the existing viewer.
-4. **Metrics are synthetic:** no hardware telemetry collector is connected. These demo rows must not be used for operational monitoring, billing, security decisions or capacity planning.
-5. **Account disconnect:** Google sign-out clears in-memory auth, but local spreadsheet mapping is retained under the user's UID. Add a dedicated destination unlink/delete control and test account lifecycle.
-6. **Consent evidence:** explicit UI action is implemented, but no durable consent record is stored server-side. Add auditable consent capture if organizational policy requires it.
+1. **Notion token at-rest encryption is not implemented in this change.** The existing
+`users.notion_access_token` column remains plaintext. Do not mark token custody as
+secure or this integration as production-ready. A separate change must define managed
+key custody, authenticated encryption, rotation, legacy-token migration and revocation.
+2. **Browser/session binding:** the random, expiring, single-use server-side state
+prevents predictable-state and replay behavior, but the current transaction is bound to
+the authenticated UID rather than a browser-session cookie. Add session binding if the
+deployment's session architecture supports it.
+3. **Google scopes:** the Sheets write scope remains broader than a single spreadsheet.
+Review whether a Drive file-scoped design can satisfy the API behavior without breaking
+the existing viewer.
+4. **Metrics are synthetic:** no hardware telemetry collector is connected. These demo
+rows must not be used for operational monitoring, billing, security decisions or
+capacity planning.
+5. **Account disconnect:** Google sign-out clears in-memory auth, but local spreadsheet
+mapping is retained under the user's UID. Add a dedicated destination unlink/delete
+control and test account lifecycle.
+6. **Consent evidence:** explicit UI action is implemented, but no durable consent
+record is stored server-side. Add auditable consent capture if organizational policy
+requires it.
 
 ## Required verification
 
@@ -56,7 +73,8 @@ Apply `migrations/0001_notion_oauth_transactions.sql` to the ATC-AI-Studio Postg
 
 ## Release classification
 
-Until all required verification passes and residual token-custody requirements are addressed:
+Until all required verification passes and residual token-custody requirements are
+addressed:
 
 - Code changes: **IMPLEMENTED (pending CI)**
 - Runtime behavior: **NOT TESTED**
