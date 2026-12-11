@@ -3,6 +3,7 @@
 CREATE TABLE IF NOT EXISTS notion_oauth_transactions (
   state_hash TEXT PRIMARY KEY,
   uid TEXT NOT NULL,
+  session_hash TEXT NOT NULL,
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
