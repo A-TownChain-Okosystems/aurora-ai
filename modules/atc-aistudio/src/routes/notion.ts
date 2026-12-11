@@ -7,7 +7,6 @@ import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
 
 const router = Router();
-const STATE_TTL_MINUTES = 10;
 
 const getAppOrigin = () => {
   const appUrl = process.env.APP_URL;
