@@ -64,7 +64,6 @@ router.get('/auth/callback', async (req, res: Response) => {
 
   try {
     const redirectUri = `${getAppOrigin()}/api/notion/auth/callback`;
-    await ensureOAuthStateTable();
     const stateHash = createHash('sha256').update(state).digest('hex');
 
     // Atomic consume: a transaction can be used once, and only before expiry.
