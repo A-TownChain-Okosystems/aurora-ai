@@ -171,7 +171,7 @@ export default function IntegrationsWindow() {
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  }, [user]);
 
   // Use the same auth pattern for Notion pages request
   useEffect(() => {
