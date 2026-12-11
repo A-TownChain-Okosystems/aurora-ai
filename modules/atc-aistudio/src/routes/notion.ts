@@ -14,17 +14,6 @@ const getAppOrigin = () => {
   return new URL(appUrl).origin;
 };
 
-const ensureOAuthStateTable = async () => {
-  await db.execute(sql`
-    CREATE TABLE IF NOT EXISTS notion_oauth_transactions (
-      state_hash TEXT PRIMARY KEY,
-      uid TEXT NOT NULL,
-      expires_at TIMESTAMPTZ NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `);
-};
-
 router.get('/auth/url', requireAuth, async (req: AuthRequest, res: Response) => {
   const uid = req.user?.uid;
   const clientId = process.env.NOTION_CLIENT_ID;
@@ -36,7 +25,6 @@ router.get('/auth/url', requireAuth, async (req: AuthRequest, res: Response) => 
 
   try {
     const redirectUri = `${getAppOrigin()}/api/notion/auth/callback`;
-    await ensureOAuthStateTable();
     const state = randomBytes(32).toString('base64url');
     const stateHash = createHash('sha256').update(state).digest('hex');
     await db.execute(sql`
