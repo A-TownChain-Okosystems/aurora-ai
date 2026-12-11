@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Michael Wroblewski / ShivaCore / A-TownChain-Okosystems. All Rights Reserved.
-import { Router, Response } from 'express';
+import { Router, Request, Response } from 'express';
 import { randomBytes, createHash } from 'node:crypto';
 import { sql, eq } from 'drizzle-orm';
 import { requireAuth, AuthRequest } from '../middleware/auth.ts';
@@ -7,6 +7,19 @@ import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
 
 const router = Router();
+
+const getOAuthCookie = (req: Request, name: string) => {
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() === name) {
+      return part.slice(separator + 1).trim();
+    }
+  }
+  return null;
+};
 
 const getAppOrigin = () => {
   const appUrl = process.env.APP_URL;
@@ -27,10 +40,15 @@ router.get('/auth/url', requireAuth, async (req: AuthRequest, res: Response) => 
     const redirectUri = `${getAppOrigin()}/api/notion/auth/callback`;
     const state = randomBytes(32).toString('base64url');
     const stateHash = createHash('sha256').update(state).digest('hex');
+    const sessionSecret = randomBytes(32).toString('base64url');
+    const sessionHash = createHash('sha256').update(sessionSecret).digest('hex');
+    const cookieName = `notion_oauth_${stateHash.slice(0, 16)}`;
     await db.execute(sql`
-      INSERT INTO notion_oauth_transactions (state_hash, uid, expires_at)
-      VALUES (${stateHash}, ${uid}, NOW() + INTERVAL '10 minutes')
+      INSERT INTO notion_oauth_transactions (state_hash, uid, session_hash, expires_at)
+      VALUES (${stateHash}, ${uid}, ${sessionHash}, NOW() + INTERVAL '10 minutes')
     `);
+    const secureCookie = new URL(getAppOrigin()).protocol === 'https:' ? '; Secure' : '';
+    res.append('Set-Cookie', `${cookieName}=${sessionSecret}; HttpOnly; SameSite=Lax; Path=/api/notion/auth/callback; Max-Age=600${secureCookie}`);
 
     const authUrl = new URL('https://api.notion.com/v1/oauth/authorize');
     authUrl.searchParams.set('owner', 'user');
@@ -46,7 +64,7 @@ router.get('/auth/url', requireAuth, async (req: AuthRequest, res: Response) => 
   }
 });
 
-router.get('/auth/callback', async (req, res: Response) => {
+router.get('/auth/callback', async (req: Request, res: Response) => {
   const { code, state, error } = req.query;
   if (error) {
     console.warn('Notion OAuth aborted by provider:', String(error).slice(0, 200));
@@ -65,13 +83,23 @@ router.get('/auth/callback', async (req, res: Response) => {
   try {
     const redirectUri = `${getAppOrigin()}/api/notion/auth/callback`;
     const stateHash = createHash('sha256').update(state).digest('hex');
+    const cookieName = `notion_oauth_${stateHash.slice(0, 16)}`;
+    const sessionSecret = getOAuthCookie(req, cookieName);
+    if (!sessionSecret) {
+      return res.status(400).type('text/plain').send('OAuth browser session is missing');
+    }
+    const sessionHash = createHash('sha256').update(sessionSecret).digest('hex');
 
-    // Atomic consume: a transaction can be used once, and only before expiry.
+    // Atomic consume: bind to the initiating browser, and allow one use before expiry.
     const consumed = await db.execute(sql`
       DELETE FROM notion_oauth_transactions
-      WHERE state_hash = ${stateHash} AND expires_at > NOW()
+      WHERE state_hash = ${stateHash}
+        AND session_hash = ${sessionHash}
+        AND expires_at > NOW()
       RETURNING uid
     `);
+    const secureCookie = new URL(getAppOrigin()).protocol === 'https:' ? '; Secure' : '';
+    res.append('Set-Cookie', `${cookieName}=; HttpOnly; SameSite=Lax; Path=/api/notion/auth/callback; Max-Age=0${secureCookie}`);
     const uid = consumed.rows?.[0]?.uid;
     if (typeof uid !== 'string' || !uid) {
       return res.status(400).type('text/plain').send('Authorization state is invalid, expired, or already used');
