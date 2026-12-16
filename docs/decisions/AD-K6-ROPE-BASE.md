@@ -10,7 +10,7 @@ layer: L2 (aurora-ai)
 evidence_gate: AURORA-001
 ---
 
-# K6 — `rope_base` normativ festlegen
+## K6 — `rope_base` normativ festlegen
 
 **Status: ENTSCHIEDEN — Option A, `rope_base = 10 000` ist Normwert.**
 Entscheidung des Owners am 11.11.2026. Umsetzung: `ATC-AI-LLM-001` 1.5.0,

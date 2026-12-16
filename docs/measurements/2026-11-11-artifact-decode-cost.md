@@ -11,7 +11,7 @@ layer: L2 (aurora-ai)
 evidence_gate: AURORA-001
 ---
 
-# Messung: Lesen, Hashen, Dekodieren
+## Messung: Lesen, Hashen, Dekodieren
 
 **Anlass.** Der Owner hat als Folgeprüfung verlangt, „Speicherverbrauch und
 Dekodierkosten von `tensor_f32` gegenüber `to_weights()`" zu messen. Diese Notiz

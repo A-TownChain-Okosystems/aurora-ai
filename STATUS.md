@@ -9,7 +9,7 @@ updated: 2026-10-18
 standard: ATC-STD-MD-001
 ---
 
-# Status — Aurora AI
+## Status — Aurora AI
 
 > **Evidence freshness notice (2026-10-18):** This change adds Rust orchestration components on a feature branch. Build/test verification is **PENDING** until GitHub Actions completes for the exact pull-request head SHA. The historical status declarations below are not current verification evidence.
 

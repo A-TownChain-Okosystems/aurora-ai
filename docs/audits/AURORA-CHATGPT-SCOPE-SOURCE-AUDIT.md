@@ -7,7 +7,7 @@ baseline_commit: 032519b5bac505b25651214ec717f448264c8948
 related_pr: 50
 ---
 
-# Aurora AI — Source-to-Catalog Audit
+## Aurora AI — Source-to-Catalog Audit
 
 ## 1. Audit boundary and decision rule
 

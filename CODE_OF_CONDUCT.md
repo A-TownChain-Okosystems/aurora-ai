@@ -9,7 +9,7 @@ updated: 2026-09-09
 standard: ATC-STD-MD-001
 ---
 
-# Code of Conduct — Aurora AI
+## Code of Conduct — Aurora AI
 
 > Verhaltenskodex für Mitwirkende am A-TownChain-Ökosystem.
 

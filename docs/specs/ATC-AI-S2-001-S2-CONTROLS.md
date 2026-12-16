@@ -13,7 +13,7 @@ scr: SCR-0071
 depends: []
 ---
 
-# S2 Security Controls Specification (ATC-AI-S2-001)
+## S2 Security Controls Specification (ATC-AI-S2-001)
 
 > **Ehrlicher Status:** Spezifikations-Grundgerüst (SCR-0071, Owner-Audit-Backlog).
 > Implementierung, Tests und Evidence PENDING — gemäß „No status without

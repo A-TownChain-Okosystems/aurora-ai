@@ -13,7 +13,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# Gate-Prüfung G1–G5 des Artefaktvertrags
+## Gate-Prüfung G1–G5 des Artefaktvertrags
 
 **Gegenstand:** `docs/specs/ATC-AI-LLM-002-ATCM-ARTIFACT-CONTRACT.md`, Fassung 1.0.0
 auf `aurora-ai` HEAD `55bc2bdbd`. **Geprüft wurde der Vertragstext**, nicht Code:

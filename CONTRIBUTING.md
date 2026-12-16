@@ -9,7 +9,7 @@ updated: 2026-09-09
 standard: ATC-STD-MD-001
 ---
 
-# Contributing to Aurora AI
+## Contributing to Aurora AI
 
 > Richtlinien für Beiträge zum Repository `aurora-ai`.
 

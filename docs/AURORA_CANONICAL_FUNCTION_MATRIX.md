@@ -7,7 +7,7 @@ owner: A-TownChain-Okosystems
 updated: 2026-10-12
 ---
 
-# Aurora AI — Canonical Function Matrix
+## Aurora AI — Canonical Function Matrix
 
 This document is the implementation contract for the Aurora AI platform. It does not convert architectural presence into implementation or verification evidence.
 

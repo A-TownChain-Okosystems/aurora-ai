@@ -9,7 +9,7 @@ updated: 2026-11-13
 standard: ATC-STD-MD-001
 ---
 
-# AD-P4 — Trainingskette und Inferenzpfad der Aurora-Referenz
+## AD-P4 — Trainingskette und Inferenzpfad der Aurora-Referenz
 
 ## 1. Frage
 

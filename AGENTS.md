@@ -9,7 +9,7 @@ updated: 2026-09-09
 standard: ATC-STD-MD-001
 ---
 
-# AI Agent Instructions — Aurora AI
+## AI Agent Instructions — Aurora AI
 
 ## Org-Regeln (vererbt — Pflicht für jeden Agenten in diesem Repo)
 

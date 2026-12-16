@@ -9,7 +9,7 @@ updated: 2026-09-09
 standard: ATC-STD-MD-001
 ---
 
-# Roadmap — Aurora AI
+## Roadmap — Aurora AI
 
 > Geplante Meilensteine und Entwicklungsphasen für `aurora-ai`.
 

@@ -12,7 +12,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# Artefaktvertrag ATC Model Artifact v1 (`.atcm`)
+## Artefaktvertrag ATC Model Artifact v1 (`.atcm`)
 
 **Status: SPECIFIED, Implementierung 0 Zeilen.** Dieses Dokument legt den
 Vertrag fest, nicht seine Umsetzung. Es enthält keine Behauptung, dass ein

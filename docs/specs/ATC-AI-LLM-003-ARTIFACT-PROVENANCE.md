@@ -11,7 +11,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# K7 — Herkunft und Authentizität (Vertrag)
+## K7 — Herkunft und Authentizität (Vertrag)
 
 **Status: Vertrag vollständig, Freigabe durch den Owner ausstehend; keine
 Implementierung.** Die Entscheidungen D1 bis D4 sind am 11.11.2026 entschieden

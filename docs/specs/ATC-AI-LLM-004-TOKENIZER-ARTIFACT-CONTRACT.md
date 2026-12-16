@@ -11,7 +11,7 @@ security_class: S2
 evidence_gate: AURORA-001
 ---
 
-# Kanonisches Tokenizer-Artefaktformat (K-T1)
+## Kanonisches Tokenizer-Artefaktformat (K-T1)
 
 Dieser Vertrag legt fest, welche **Bytefolge** ein Aurora-Tokenizer-Artefakt
 darstellt, in welcher Reihenfolge geprüft wird und welche Fehlerklassen es gibt.
