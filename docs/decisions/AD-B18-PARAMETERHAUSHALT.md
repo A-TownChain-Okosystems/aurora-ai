@@ -8,7 +8,7 @@ created: 2026-11-11
 standard: atc-standards
 ---
 
-# AD-B18-PARAMETERHAUSHALT — Parameterzahl von Ref-1: Sollwert gegen Ableitung
+## AD-B18-PARAMETERHAUSHALT — Parameterzahl von Ref-1: Sollwert gegen Ableitung
 
 > **Status:** ENTSCHIEDEN am 11.11.2026 — **A + F1** durch den Owner bestätigt. Sollwert B-18 = **5 868 800**; Formel `P = L·(4d² + 3·d·d_ff + 2d) + V·d + d`. K5 (`d_ff` 704) bleibt bestehen, die abschliessende Norm bleibt bestehen. Die historische Rechnung bleibt dokumentiert.
 > **Fassung 0.3.0 (11.11.2026):** Entscheidung eingetragen. A: B-18 auf 5 868 800 nachgezogen.
