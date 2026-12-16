@@ -13,7 +13,7 @@ scr: SCR-0071
 depends: []
 ---
 
-# Capability Token Specification (ATC-AI-CAP-001)
+## Capability Token Specification (ATC-AI-CAP-001)
 
 > **Ehrlicher Status:** Spezifikations-Grundgerüst (SCR-0071, Owner-Audit-Backlog).
 > Implementierung, Tests und Evidence PENDING — gemäß „No status without
