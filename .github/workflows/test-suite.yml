@@ -1,6 +1,8 @@
 name: ATC Test Suite
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 permissions:
@@ -72,7 +74,7 @@ jobs:
           open(p, "w", encoding="utf-8").write(t)
           PY
       - name: Publish evidence update through pull request
-        if: success()
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
