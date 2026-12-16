@@ -8,7 +8,7 @@ created: 2026-10-24
 standard: atc-standards
 ---
 
-# Aurora Runtime and Tool Execution SSOT Decision
+## Aurora Runtime and Tool Execution SSOT Decision
 
 ## Decision status
 
