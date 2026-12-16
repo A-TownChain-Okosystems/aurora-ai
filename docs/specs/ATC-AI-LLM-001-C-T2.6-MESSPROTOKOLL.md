@@ -12,7 +12,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# T2.6-Messprotokoll
+## T2.6-Messprotokoll
 
 Verbindliches Verfahren für die Durchsatzmessung der Referenzimplementierung. Die
 Referenzregel steht in `ATC-AI-LLM-001` Abschnitt 14.3: die erste Maschine, die
