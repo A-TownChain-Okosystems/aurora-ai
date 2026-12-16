@@ -9,7 +9,7 @@ updated: 2026-09-28
 standard: ATC-STD-MD-001
 ---
 
-# Aurora AI Architecture
+## Aurora AI Architecture
 
 > Canonical architecture of Aurora AI as the ecosystem intelligence platform.
 
