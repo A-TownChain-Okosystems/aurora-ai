@@ -12,7 +12,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# Aurora Foundation Model (Aurora LLM)
+## Aurora Foundation Model (Aurora LLM)
 
 **Status: SPECIFIED. Implementierung 0 von 11 Phasen.**
 
