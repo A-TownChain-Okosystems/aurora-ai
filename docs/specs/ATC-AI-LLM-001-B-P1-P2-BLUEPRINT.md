@@ -12,7 +12,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# P1/P2 Blueprint: Ref-1 in sechs Modulen
+## P1/P2 Blueprint: Ref-1 in sechs Modulen
 
 Umsetzungsplan für die Phasen P1 (Tokenizer) und P2 (Tensor-Engine und Autograd)
 aus `ATC-AI-LLM-001`. Der Anhang `ATC-AI-LLM-001-A` legt die Grenzen fest; dieses
