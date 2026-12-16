@@ -9,7 +9,7 @@ updated: 2026-09-09
 standard: ATC-STD-MD-001
 ---
 
-# Governance — Aurora AI
+## Governance — Aurora AI
 
 > Entscheidungs- und Governance-Regeln für `aurora-ai`.
 
