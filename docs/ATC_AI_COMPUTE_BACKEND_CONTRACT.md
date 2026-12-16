@@ -8,7 +8,7 @@ updated: 2026-10-11
 standard: atc-standards
 ---
 
-# ATC AI Compute Backend Contract
+## ATC AI Compute Backend Contract
 
 ## 1. Status and scope
 
