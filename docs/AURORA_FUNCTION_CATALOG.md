@@ -9,7 +9,7 @@ source_branch: fix/aurora-core-p0-input-safety
 source_head_at_creation: 3a8318d5cf2043b9e0bcc1996205d225fc035f5e
 ---
 
-# Aurora AI Function Inventory and Gap Register
+## Aurora AI Function Inventory and Gap Register
 
 This is a source-backed inventory snapshot, not a claim of platform completeness. File presence and unit tests do not prove security or production readiness. The source SHAs below are Git blob SHAs observed during inventory; the repository commit SHA for this branch must be recorded separately by CI/review.
 
