@@ -12,7 +12,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# Implementierungsgrenzen Ref-1
+## Implementierungsgrenzen Ref-1
 
 Anhang zur Spezifikation `ATC-AI-LLM-001`. Dieser Anhang beantwortet die Frage,
 die vor der ersten Zeile Produktivcode beantwortet sein muss: was genau ist mit
