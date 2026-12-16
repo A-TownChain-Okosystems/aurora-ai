@@ -11,7 +11,7 @@ security_class: S3
 evidence_gate: AURORA-001
 ---
 
-# Digest-API-Vertrag (SHA-256)
+## Digest-API-Vertrag (SHA-256)
 
 Vertrag für das Crate `atc-aurora-digest` (AD-FT1). Er legt fest, was die eine
 Prüfsummen-Autorität der Aurora-Implementierung leistet, was sie garantiert und was
