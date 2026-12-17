@@ -18,6 +18,8 @@ interface SyncMetricsContextType {
     docs?: number;
     calendar?: number;
   };
+  spreadsheetId: string | null;
+  connectMetricsSheet: () => Promise<void>;
   forceSync: (service?: string) => Promise<void>;
 }
 
@@ -32,11 +34,13 @@ const SyncMetricsContext = createContext<SyncMetricsContextType>({
     calendar: null,
   },
   syncProgress: {},
+  spreadsheetId: null,
+  connectMetricsSheet: async () => {},
   forceSync: async () => {}
 });
 
 export const SyncMetricsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const syncState = useGoogleSheetsSync(60000);
+  const syncState = useGoogleSheetsSync();
 
   return (
     <SyncMetricsContext.Provider value={syncState}>

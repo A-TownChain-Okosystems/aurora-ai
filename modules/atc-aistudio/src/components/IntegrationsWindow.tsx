@@ -1,10 +1,13 @@
 // Copyright (c) 2026 Michael Wroblewski / ShivaCore / A-TownChain-Okosystems. All Rights Reserved.
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useGoogleWorkspace } from '../contexts/GoogleWorkspaceContext.tsx';
 import { Network, Database, Layers, CheckCircle, FileText, Calendar, Mail } from 'lucide-react';
+import { useSyncMetrics } from '../contexts/SyncMetricsContext.tsx';
 
 export default function IntegrationsWindow() {
   const { signIn, signOut, user, isAuthenticated, accessToken } = useGoogleWorkspace();
+  const { isSyncing: isMetricsSyncing, spreadsheetId, connectMetricsSheet, forceSync } = useSyncMetrics();
+  const notionPopupRef = useRef<Window | null>(null);
   const [notionConnected, setNotionConnected] = useState(false);
   const [notionPages, setNotionPages] = useState<any[]>([]);
   const [isLoadingNotion, setIsLoadingNotion] = useState(false);
@@ -111,7 +114,7 @@ export default function IntegrationsWindow() {
       // Just check the endpoint
       const res = await fetch('/api/notion/pages', {
         headers: {
-          'Authorization': `Bearer ${user?.uid}` // Pass user id since we don't have token mapped on client side yet, wait we need token.
+          'Authorization': `Bearer ${await user.getIdToken()}`
         }
       });
       if (res.ok) {
@@ -147,6 +150,7 @@ export default function IntegrationsWindow() {
         'width=600,height=700'
       );
       
+      notionPopupRef.current = authWindow;
       if (!authWindow) {
         alert('Please allow popups to connect to Notion.');
       }
@@ -158,15 +162,16 @@ export default function IntegrationsWindow() {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      const origin = event.origin;
-      if (!origin.endsWith('.run.app') && !origin.includes('localhost')) return;
+      if (event.origin !== window.location.origin) return;
+      if (event.source !== notionPopupRef.current) return;
       if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+        notionPopupRef.current = null;
         checkNotionConnection();
       }
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  }, [user]);
 
   // Use the same auth pattern for Notion pages request
   useEffect(() => {
@@ -245,6 +250,21 @@ export default function IntegrationsWindow() {
             
             {isAuthenticated && (
                <div className="bg-[#090b14] border border-white/10 p-6 rounded-xl flex flex-col gap-6">
+                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+                    <div className="text-sm font-semibold text-amber-300">Optional synthetic metrics demo</div>
+                    <p className="mt-1 text-xs text-slate-400">This feature creates a new Google Sheet and writes randomly generated demo values. It does not read actual hardware telemetry. No sheet is created and no metrics are written until you explicitly select an action below.</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {!spreadsheetId ? (
+                        <button disabled={isMetricsSyncing} onClick={() => { void connectMetricsSheet().catch(error => alert(error.message)); }} className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">
+                          {isMetricsSyncing ? 'Connecting…' : 'Create demo spreadsheet'}
+                        </button>
+                      ) : (
+                        <button disabled={isMetricsSyncing} onClick={() => { void forceSync('sheets').catch(error => alert(error.message)); }} className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">
+                          {isMetricsSyncing ? 'Writing…' : 'Append one synthetic demo row'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <div>
                     <h4 className="text-sm font-semibold uppercase tracking-widest text-slate-500 mb-4">Workspace Status</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
