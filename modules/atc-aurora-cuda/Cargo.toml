@@ -1,0 +1,14 @@
+[package]
+name = "atc-aurora-cuda"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Isolated optional CUDA driver adapter for Aurora tensor execution"
+
+[dependencies]
+atc-aurora-tensor = { path = "../atc-aurora-tensor" }
+cudarc = { version = "=0.19.10", default-features = false, features = ["std", "driver", "dynamic-loading", "cuda-12040"], optional = true }
+
+[features]
+default = []
+cuda = ["dep:cudarc"]
