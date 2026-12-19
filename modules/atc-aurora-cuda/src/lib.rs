@@ -24,8 +24,7 @@ pub const fn cuda_compiled() -> bool {
 /// CI: a successful build does not prove that a CUDA driver or GPU is present.
 #[cfg(feature = "cuda")]
 pub fn initialize_device(ordinal: usize) -> Result<(), String> {
-    let _context = cudarc::driver::CudaContext::new(ordinal)
-        .map_err(|error| error.to_string())?;
+    let _context = cudarc::driver::CudaContext::new(ordinal).map_err(|error| error.to_string())?;
     Ok(())
 }
 
