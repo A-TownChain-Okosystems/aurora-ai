@@ -50,6 +50,23 @@ impl Config {
         }
     }
 
+    /// Aurora-LLM-1B Zielprofil: exakt 1.036.077.056 Parameter bei MHA,
+    /// geteilter Einbettung, V=4096 und d_ff=5632. Die Ref-1-Konfiguration
+    /// bleibt als kleines Referenz-/Testprofil unveraendert.
+    pub const fn aurora_1b() -> Self {
+        Self {
+            d_model: 2048,
+            n_layers: 20,
+            n_heads: 16,
+            n_kv_heads: 16,
+            d_head: 128,
+            d_ff: 5632,
+            vocab: 4096,
+            max_seq: 512,
+            tied_embedding: true,
+        }
+    }
+
     /// Prueft die Konfiguration gegen die Architekturbedingungen.
     pub fn validate(&self) -> Result<(), RefusalReason> {
         let dims = [
