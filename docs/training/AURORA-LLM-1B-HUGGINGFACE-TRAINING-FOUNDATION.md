@@ -4,7 +4,14 @@ Status: IMPLEMENTATION FOUNDATION / TRAINING NOT AUTHORIZED TO START
 Branch: feat/aurora-1b-hf-training-foundation
 Base: 6a140db78d5a1f494f3ad76a825ea4732333a369
 
-## 1. Ratified target supplied by the owner
+## 1. Owner-approved target and derived candidate profile
+
+The owner explicitly approved the parameter target (1,036,077,056), d_ff=5632,
+and Hugging Face Cloud GPU as the intended execution platform. The remaining
+shape fields below are an exact candidate derived from the current parameter
+formula; they are not separately owner-ratified architecture decisions. They
+must be confirmed against the normative Aurora architecture contract before
+any costly training run.
 
 | Field | Value |
 |---|---:|
@@ -19,7 +26,7 @@ Base: 6a140db78d5a1f494f3ad76a825ea4732333a369
 | Embeddings | tied |
 | Numeric type in current native tensor contract | f32 |
 
-The selected dimensions are an exact solution under the current model's parameter
+The candidate dimensions are an exact solution under the current model's parameter
 accounting contract. They do not change the existing Ref-1 profile (5,868,800
 parameters), which remains the small regression/test configuration.
 
