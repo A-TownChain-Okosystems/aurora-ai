@@ -1,0 +1,27 @@
+name: Aurora CUDA Compile Spike
+
+on:
+  pull_request:
+    paths:
+      - "modules/atc-aurora-cuda/**"
+      - "modules/atc-aurora-tensor/**"
+      - ".github/workflows/aurora-cuda-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: CPU and optional CUDA compile checks (no GPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compile tensor core without std or CUDA
+        run: cargo check --manifest-path modules/atc-aurora-tensor/Cargo.toml
+      - name: Compile adapter default feature set
+        run: cargo check --manifest-path modules/atc-aurora-cuda/Cargo.toml
+      - name: Compile optional cudarc driver integration
+        run: cargo check --manifest-path modules/atc-aurora-cuda/Cargo.toml --features cuda
