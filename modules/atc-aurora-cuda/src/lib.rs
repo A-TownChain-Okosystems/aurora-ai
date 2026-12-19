@@ -3,8 +3,12 @@
 //! Tensor semantics, storage contracts, and autograd remain owned by
 //! `atc-aurora-tensor`. This crate only probes/owns CUDA device resources.
 //! The default feature set has no CUDA dependency enabled.
+//!
+//! Any future unsafe operation must remain in this adapter, use a narrowly
+//! scoped unsafe block with a documented safety argument, and receive review.
+//! The tensor core retains its crate-wide `#![forbid(unsafe_code)]`.
 
-#![forbid(unsafe_code)]
+#![deny(unsafe_op_in_unsafe_fn)]
 
 /// Reports whether this build includes the optional CUDA driver adapter.
 #[cfg(feature = "cuda")]
