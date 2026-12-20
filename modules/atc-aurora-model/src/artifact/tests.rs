@@ -792,3 +792,30 @@ fn messung_dekodierkosten_ref1() {
         t_weights.as_secs_f64() / t_f32.as_secs_f64()
     );
 }
+
+
+/// The 1B candidate's canonical ATCM tensor layout is checked without allocating
+/// the 4.1 GB of f32 weights. This also records the current v1 container limit.
+#[test]
+fn aurora_1b_candidate_tensor_shapes_match_parameter_budget_and_atcm_limit() {
+    let cfg = Config::aurora_1b();
+    let count = super::tensor_count_for(cfg.n_layers, cfg.tied_embedding);
+    assert_eq!(count, 162);
+
+    let mut elements = 0u64;
+    for index in 0..count {
+        let (dim0, dim1) = super::read::expected_dims(&cfg, index);
+        assert!(dim0 > 0 && dim1 > 0, "tensor {index} has a zero dimension");
+        let tensor_elements = (dim0 as u64) * (dim1 as u64);
+        assert!(tensor_elements <= super::MAX_ELEMENTS as u64);
+        elements += tensor_elements;
+    }
+
+    assert_eq!(elements, 1_036_077_056);
+    let data_bytes = elements * 4;
+    assert_eq!(data_bytes, 4_144_308_224);
+    assert!(
+        data_bytes > MAX_TENSOR_BYTES,
+        "ATCM v1's 1 GiB cap must remain visible as a blocker, not be bypassed"
+    );
+}
