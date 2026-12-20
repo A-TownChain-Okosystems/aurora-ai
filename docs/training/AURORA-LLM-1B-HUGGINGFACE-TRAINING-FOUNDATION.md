@@ -51,6 +51,30 @@ With V=4096, d=2048, L=20, d_ff=5632:
 This is enforced by `Config::aurora_1b()` and an exact unit test. The total is
 not an estimate and is not inferred from a model name.
 
+## 2.1 G0 profile and ATCM compatibility result
+
+The native model crate now exposes the derived profile through
+`Config::aurora_1b()`. The profile remains a candidate: the exact parameter
+target and `d_ff` are owner-approved, while the other shape fields must still
+be ratified against the normative architecture decision before a paid run.
+
+An allocation-free test walks the same canonical tensor-shape function used by
+the ATCM reader and verifies 162 tensors, 1,036,077,056 total elements, and
+4,144,308,224 bytes for f32 weights. It deliberately does not instantiate the
+full model or allocate those weights.
+
+**G0 blocker — ATCM v1 cannot contain the full 1B model.** The current
+`ATC-AI-LLM-002` contract and implementation cap the complete tensor-data
+section at 1 GiB (`MAX_TENSOR_BYTES`). The 1B f32 tensor payload is
+4,144,308,224 bytes, approximately 3.86 GiB, and therefore exceeds that cap.
+The reader and writer cannot complete a full 1B ATCM round-trip under v1.
+
+This limit is not increased silently in this implementation slice. A separate
+owner-ratified artifact decision is required: either a bounded sharded ATCM
+container/manifest or a versioned ATCM format with an explicit larger resource
+budget and corresponding adversarial tests. Until then, profile counting and
+shape-plan validation are implemented, but full ATCM compatibility is BLOCKED.
+
 ## 3. Existing implementation audit
 
 Present on main at the recorded base:
@@ -115,7 +139,7 @@ Job provenance must record:
 
 | Gate | Required evidence | Status |
 |---|---|---|
-| G0 Architecture | exact parameter-count test | implemented on branch |
+| G0 Architecture | exact parameter-count and allocation-free tensor-shape plan | implemented on branch; full ATCM v1 round-trip BLOCKED by 1 GiB cap |
 | G1 Model viability | 1B allocation + forward/backward smoke test | blocked: GPU path absent |
 | G2 Data | licensed, deduplicated, revision-pinned corpus manifest | open |
 | G3 GPU backend | native backend, parity tests and benchmark | blocked |
