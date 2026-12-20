@@ -78,12 +78,14 @@ shape-plan validation are implemented, but full ATCM compatibility is BLOCKED.
 ## 3. Existing implementation audit
 
 Present on main at the recorded base:
+
 - Native Rust tensor/autograd implementation; f32 and no_std + alloc contract.
 - Native model forward path with causal attention, RoPE, RMSNorm and SwiGLU.
 - Native AdamW training loop, evaluation, checkpoint and in-memory registry.
 - Byte-level BPE tokenizer with no external tokenizer dependency.
 
 Material gaps before a real cloud training run:
+
 - The tensor crate explicitly has no GPU backend, SIMD path or gradient
   checkpointing. Its current matrix operations are host-side Rust.
 - The model/training stack has not demonstrated memory-safe, performant
@@ -121,6 +123,7 @@ Target dataset repository: separate, private, revision-pinned dataset repo.
 Training runs: Hugging Face Jobs, with immutable job metadata and artifacts.
 
 Security:
+
 - Use a dedicated fine-grained token scoped to the target model/dataset
   resources and only the permissions required for the run.
 - Inject it as an encrypted Hugging Face Job secret (for example HF_TOKEN).
@@ -129,6 +132,7 @@ Security:
 - Keep model and dataset repositories private until release gates pass.
 
 Job provenance must record:
+
 - source Git commit and tree, model config digest, tokenizer artifact digest;
 - dataset repository/revision, license and provenance manifest digest;
 - job ID, hardware flavor, GPU count, image digest, command/config digest;
