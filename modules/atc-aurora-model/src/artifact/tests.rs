@@ -793,7 +793,6 @@ fn messung_dekodierkosten_ref1() {
     );
 }
 
-
 /// The 1B candidate's canonical ATCM tensor layout is checked without allocating
 /// the 4.1 GB of f32 weights. This also records the current v1 container limit.
 #[test]
