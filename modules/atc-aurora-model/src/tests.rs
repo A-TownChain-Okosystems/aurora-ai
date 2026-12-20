@@ -129,7 +129,6 @@ fn b_18_zaehlung_ist_reproduzierbar() {
     assert_eq!(a, b);
 }
 
-
 /// Aurora-LLM-1B: der freigegebene Zielparameterhaushalt wird aus den
 /// Architekturfeldern abgeleitet und nicht als Konstante vorgetaeuscht.
 #[test]
