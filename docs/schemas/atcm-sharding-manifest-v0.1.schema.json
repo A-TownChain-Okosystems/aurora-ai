@@ -150,7 +150,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 256,
-            "pattern": "^shards/[0-9a-f]{64}\\\\.bin$"
+            "pattern": "^shards/[0-9a-f]{64}\\.bin$"
           },
           "byte_length": {
             "type": "integer",
