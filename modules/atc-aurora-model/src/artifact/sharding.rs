@@ -39,6 +39,7 @@ pub enum ShardingError {
     ShardLengthMismatch { index: usize },
     TensorIndexOutOfRange,
     WrongShard,
+    ManifestMismatch,
     InvalidShardRange,
 }
 
@@ -339,6 +340,7 @@ pub fn validate_manifest_json(
 pub struct VerifiedShard<'a> {
     index: usize,
     bytes: &'a [u8],
+    manifest_digest: [u8; 32],
 }
 
 impl<'a> VerifiedShard<'a> {
@@ -353,6 +355,9 @@ impl<'a> VerifiedShard<'a> {
         manifest: &'m ValidatedManifest,
         tensor_index: usize,
     ) -> Result<&'a [u8], ShardingError> {
+        if self.manifest_digest != manifest.digest {
+            return Err(ShardingError::ManifestMismatch);
+        }
         let entry = manifest
             .manifest
             .tensor_directory
@@ -392,7 +397,11 @@ pub fn verify_shard<'a>(
     if actual != shard.sha256 {
         return Err(ShardingError::DigestMismatch { index });
     }
-    Ok(VerifiedShard { index, bytes })
+    Ok(VerifiedShard {
+        index,
+        bytes,
+        manifest_digest: manifest.digest,
+    })
 }
 
 #[cfg(test)]
@@ -545,6 +554,31 @@ mod tests {
         assert_eq!(
             verify_shard(&manifest, 0, &payload[..payload.len() - 1]),
             Err(ShardingError::ShardLengthMismatch { index: 0 })
+        );
+    }
+
+    #[test]
+    fn verified_shard_is_bound_to_the_manifest_that_was_checked() {
+        let (bytes, payload) = fixture();
+        let manifest = validate(&bytes).unwrap();
+        let shard = verify_shard(&manifest, 0, &payload).unwrap();
+
+        let mut value: Value = serde_json::from_slice(&bytes).unwrap();
+        value["model_version"] = json!("1.0.1");
+        let other_bytes = serde_json::to_vec(&value).unwrap();
+        let other = validate_manifest_json(
+            &other_bytes,
+            "aurora-llm-1b",
+            "1.0.1",
+            "test-profile",
+            "1",
+            &cfg(),
+        )
+        .unwrap();
+
+        assert_eq!(
+            shard.tensor_bytes(&other, 0),
+            Err(ShardingError::ManifestMismatch)
         );
     }
 
