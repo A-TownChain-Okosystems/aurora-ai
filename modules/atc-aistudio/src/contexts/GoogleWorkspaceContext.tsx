@@ -4,15 +4,11 @@ import { User } from 'firebase/auth';
 import { googleSignIn, logout, initAuth, googleAuthProvider } from '../lib/firebase';
 
 // Request standard Google Workspace scopes
-googleAuthProvider.addScope('https://www.googleapis.com/auth/drive');
-googleAuthProvider.addScope('https://www.googleapis.com/auth/drive.file');
 googleAuthProvider.addScope('https://www.googleapis.com/auth/drive.readonly');
-googleAuthProvider.addScope('https://www.googleapis.com/auth/calendar.events');
+googleAuthProvider.addScope('https://www.googleapis.com/auth/calendar.events.readonly');
 googleAuthProvider.addScope('https://www.googleapis.com/auth/spreadsheets');
-googleAuthProvider.addScope('https://www.googleapis.com/auth/spreadsheets.readonly');
 googleAuthProvider.addScope('https://www.googleapis.com/auth/gmail.readonly');
 googleAuthProvider.addScope('https://www.googleapis.com/auth/documents.readonly');
-googleAuthProvider.addScope('https://www.googleapis.com/auth/documents');
 
 interface GoogleWorkspaceContextType {
   user: User | null;
