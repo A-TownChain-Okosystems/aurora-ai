@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ATC-AI-TRAIN-003 Aurora Merge Evidence",
+  "description": "Evidence manifest for the Aurora-LLM-1B BF16-to-FP32 merge, evaluation, sharding, and release gates. Synthetic schema validation does not establish artifact provenance or release authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "run_id",
+    "status",
+    "source",
+    "base_model",
+    "adapter",
+    "tokenizer",
+    "merge",
+    "evaluation",
+    "environment",
+    "artifacts",
+    "gate"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ATC-AI-TRAIN-003"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "GATE_PENDING",
+        "GATE_REJECTED",
+        "RELEASED"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "git_commit",
+        "script_sha256"
+      ],
+      "properties": {
+        "repository": {
+          "const": "A-TownChain-Okosystems/aurora-ai"
+        },
+        "git_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "script_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "base_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "revision",
+        "architecture_profile",
+        "artifact_digest"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "$ref": "#/$defs/immutable_revision"
+        },
+        "architecture_profile": {
+          "const": "aurora-1b-v1"
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "revision",
+        "sha256",
+        "target_mapping_digest"
+      ],
+      "properties": {
+        "format": {
+          "const": "PEFT"
+        },
+        "revision": {
+          "$ref": "#/$defs/immutable_revision"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "target_mapping_digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "tokenizer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "sha256",
+        "chat_template_sha256"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/immutable_revision"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "chat_template_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_dtype",
+        "base_dtype",
+        "merge_dtype",
+        "canonical_output_dtype",
+        "conversion_profile",
+        "conversion_digest"
+      ],
+      "properties": {
+        "source_dtype": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_dtype": {
+          "const": "bfloat16"
+        },
+        "merge_dtype": {
+          "const": "bfloat16"
+        },
+        "canonical_output_dtype": {
+          "const": "f32_le"
+        },
+        "conversion_profile": {
+          "const": "ATC-BF16-F32-001"
+        },
+        "conversion_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "dataset_revision",
+        "dataset_sha256",
+        "token_weighted_nll",
+        "perplexity",
+        "threshold_profile",
+        "json_checks_passed",
+        "stop_token_checks_passed",
+        "parity_profile"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_revision": {
+          "$ref": "#/$defs/dataset_revision"
+        },
+        "dataset_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "token_weighted_nll": {
+          "type": "number",
+          "minimum": 0
+        },
+        "perplexity": {
+          "type": "number",
+          "minimum": 1
+        },
+        "threshold_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "json_checks_passed": {
+          "type": "boolean"
+        },
+        "stop_token_checks_passed": {
+          "type": "boolean"
+        },
+        "parity_profile": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python",
+        "torch",
+        "transformers",
+        "peft",
+        "hardware"
+      ],
+      "properties": {
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "torch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transformers": {
+          "type": "string",
+          "minLength": 1
+        },
+        "peft": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hardware": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "staging_digest",
+        "canonical_artifact_digest",
+        "sharding_manifest_digest"
+      ],
+      "properties": {
+        "staging_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "canonical_artifact_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sharding_manifest_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "R0",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "properties": {
+        "R0": {
+          "$ref": "#/$defs/early_gate"
+        },
+        "R1": {
+          "$ref": "#/$defs/early_gate"
+        },
+        "R2": {
+          "$ref": "#/$defs/early_gate"
+        },
+        "R3": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "PASS",
+            "FAIL",
+            "NOT_ENABLED"
+          ]
+        },
+        "R4": {
+          "$ref": "#/$defs/early_gate"
+        },
+        "R5": {
+          "$ref": "#/$defs/early_gate"
+        },
+        "R6": {
+          "type": "string",
+          "enum": [
+            "BLOCKED",
+            "PENDING",
+            "RELEASED",
+            "REJECTED"
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "immutable_revision": {
+      "type": "string",
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "dataset_revision": {
+      "type": "string",
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        {
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+\\+sha256\\.[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "early_gate": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "PASS",
+        "FAIL"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "GATE_PENDING"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "gate": {
+            "properties": {
+              "R6": {
+                "enum": [
+                  "BLOCKED",
+                  "PENDING"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "GATE_REJECTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "artifacts": {
+            "properties": {
+              "canonical_artifact_digest": {
+                "type": "null"
+              }
+            }
+          },
+          "gate": {
+            "properties": {
+              "R6": {
+                "const": "REJECTED"
+              }
+            }
+          }
+        },
+        "anyOf": [
+          {
+            "properties": {
+              "gate": {
+                "properties": {
+                  "R0": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "gate": {
+                "properties": {
+                  "R1": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "gate": {
+                "properties": {
+                  "R2": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "gate": {
+                "properties": {
+                  "R3": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "gate": {
+                "properties": {
+                  "R4": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "gate": {
+                "properties": {
+                  "R5": {
+                    "const": "FAIL"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "RELEASED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "merge": {
+            "properties": {
+              "conversion_digest": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          },
+          "evaluation": {
+            "properties": {
+              "parity_profile": {
+                "type": "string",
+                "minLength": 1
+              },
+              "json_checks_passed": {
+                "const": true
+              },
+              "stop_token_checks_passed": {
+                "const": true
+              }
+            }
+          },
+          "artifacts": {
+            "properties": {
+              "staging_digest": {
+                "$ref": "#/$defs/sha256"
+              },
+              "canonical_artifact_digest": {
+                "$ref": "#/$defs/sha256"
+              },
+              "sharding_manifest_digest": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          },
+          "gate": {
+            "properties": {
+              "R0": {
+                "const": "PASS"
+              },
+              "R1": {
+                "const": "PASS"
+              },
+              "R2": {
+                "const": "PASS"
+              },
+              "R3": {
+                "const": "PASS"
+              },
+              "R4": {
+                "const": "PASS"
+              },
+              "R5": {
+                "const": "PASS"
+              },
+              "R6": {
+                "const": "RELEASED"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
