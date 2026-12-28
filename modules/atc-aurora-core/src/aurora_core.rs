@@ -72,6 +72,26 @@ impl AuroraCore {
         self.capability_policy.evaluate(request)
     }
 
+    /// Authorize and execute one privileged side effect through the canonical Core gateway.
+    ///
+    /// The closure is consumed only on an explicit Allow decision. Deny and
+    /// ApprovalRequired return without invoking it. OS-level enforcement remains
+    /// the responsibility of the authorized GlobusOS/ShivaCore adapter.
+    pub fn execute_authorized<T, F>(
+        &self,
+        agent_id: &str,
+        request: &ActionRequest,
+        side_effect: F,
+    ) -> Result<T, PolicyDecision>
+    where
+        F: FnOnce() -> T,
+    {
+        match self.authorize_action(agent_id, request) {
+            PolicyDecision::Allow => Ok(side_effect()),
+            decision => Err(decision),
+        }
+    }
+
     pub fn process_request(&self, agent_id: &str, prompt: &str) -> Result<String, String> {
         if !self.active {
             return Err("AuroraCore not active".into());
@@ -171,6 +191,52 @@ mod tests {
             core.authorize_action("agent:other", &request()),
             PolicyDecision::Deny
         );
+    }
+
+    #[test]
+    fn authorized_execution_invokes_side_effect_exactly_once() {
+        use std::cell::Cell;
+
+        let mut core = AuroraCore::new();
+        core.start().unwrap();
+        core.agent_registry
+            .register(
+                "agent:assistant",
+                "Assistant",
+                "assistant",
+                vec!["filesystem.read".into()],
+            )
+            .unwrap();
+        core.capability_policy.register(CapabilityPolicy::new(
+            "agent:assistant",
+            "filesystem.read",
+            "read_file",
+            "workspace:project-a",
+            false,
+        ));
+
+        let calls = Cell::new(0);
+        let result = core.execute_authorized("agent:assistant", &request(), || {
+            calls.set(calls.get() + 1);
+            "executed"
+        });
+
+        assert_eq!(result, Ok("executed"));
+        assert_eq!(calls.get(), 1);
+    }
+
+    #[test]
+    fn denied_execution_never_invokes_side_effect() {
+        use std::cell::Cell;
+
+        let core = AuroraCore::new();
+        let calls = Cell::new(0);
+        let result = core.execute_authorized("agent:assistant", &request(), || {
+            calls.set(calls.get() + 1);
+        });
+
+        assert_eq!(result, Err(PolicyDecision::Deny));
+        assert_eq!(calls.get(), 0);
     }
 
     #[test]
