@@ -9,9 +9,9 @@ use core::marker::PhantomData;
 use serde::de::{self, SeqAccess, Visitor};
 use serde::Deserialize;
 
-use crate::config::Config;
-use super::{expected_name, tensor_count_for, MAX_TENSORS, MAX_DIM, MAX_ELEMENTS};
 use super::read::expected_dims;
+use super::{expected_name, tensor_count_for, MAX_DIM, MAX_ELEMENTS, MAX_TENSORS};
+use crate::config::Config;
 
 pub const MAX_SHARD_BYTES: u64 = 1 << 30;
 pub const MAX_SHARDS: usize = 64;
@@ -102,7 +102,9 @@ struct Manifest {
 struct BoundedVec<T, const LIMIT: usize>(Vec<T>);
 
 impl<T, const LIMIT: usize> BoundedVec<T, LIMIT> {
-    fn as_slice(&self) -> &[T] { &self.0 }
+    fn as_slice(&self) -> &[T] {
+        &self.0
+    }
 }
 
 impl<'de, T: Deserialize<'de>, const LIMIT: usize> Deserialize<'de> for BoundedVec<T, LIMIT> {
@@ -135,18 +137,33 @@ pub struct ValidatedManifest {
 }
 
 impl ValidatedManifest {
-    pub fn digest(&self) -> [u8; 32] { self.digest }
-    pub fn shard_count(&self) -> usize { self.manifest.shards.as_slice().len() }
-    pub fn tensor_count(&self) -> usize { self.manifest.tensor_directory.as_slice().len() }
-    pub fn total_tensor_bytes(&self) -> u64 { self.manifest.total_tensor_bytes }
+    pub fn digest(&self) -> [u8; 32] {
+        self.digest
+    }
+    pub fn shard_count(&self) -> usize {
+        self.manifest.shards.as_slice().len()
+    }
+    pub fn tensor_count(&self) -> usize {
+        self.manifest.tensor_directory.as_slice().len()
+    }
+    pub fn total_tensor_bytes(&self) -> u64 {
+        self.manifest.total_tensor_bytes
+    }
 }
 
 fn parse_hex_digest(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn expected_rank(name: &str) -> u8 {
-    if name == "final_norm" || name.ends_with("_norm") { 1 } else { 2 }
+    if name == "final_norm" || name.ends_with("_norm") {
+        1
+    } else {
+        2
+    }
 }
 
 /// Parse and validate strict RFC-8785-compatible canonical JSON against a
@@ -160,22 +177,33 @@ pub fn validate_manifest_json(
     expected_profile_version: &str,
     cfg: &Config,
 ) -> Result<ValidatedManifest, ShardingError> {
-    if bytes.len() > MAX_MANIFEST_BYTES { return Err(ShardingError::ManifestTooLarge); }
-    if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) { return Err(ShardingError::BomNotAllowed); }
+    if bytes.len() > MAX_MANIFEST_BYTES {
+        return Err(ShardingError::ManifestTooLarge);
+    }
+    if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        return Err(ShardingError::BomNotAllowed);
+    }
     core::str::from_utf8(bytes).map_err(|_| ShardingError::InvalidUtf8)?;
     // Typed deserialization rejects duplicate struct keys, unknown fields,
     // wrong scalar types and out-of-range unsigned integers. BoundedVec caps
     // attacker-controlled arrays before growing their backing vectors.
-    let manifest: Manifest = serde_json::from_slice(bytes).map_err(|_| ShardingError::InvalidJson)?;
-    let value: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| ShardingError::InvalidJson)?;
+    let manifest: Manifest =
+        serde_json::from_slice(bytes).map_err(|_| ShardingError::InvalidJson)?;
+    let value: serde_json::Value =
+        serde_json::from_slice(bytes).map_err(|_| ShardingError::InvalidJson)?;
     let canonical = serde_json::to_vec(&value).map_err(|_| ShardingError::InvalidJson)?;
-    if canonical != bytes { return Err(ShardingError::NonCanonicalJson); }
+    if canonical != bytes {
+        return Err(ShardingError::NonCanonicalJson);
+    }
 
-    if manifest.manifest_version != "1" { return Err(ShardingError::UnsupportedVersion); }
+    if manifest.manifest_version != "1" {
+        return Err(ShardingError::UnsupportedVersion);
+    }
     if manifest.model != expected_model || manifest.model_version != expected_model_version {
         return Err(ShardingError::InvalidModel);
     }
-    cfg.validate().map_err(|_| ShardingError::InvalidArchitecture)?;
+    cfg.validate()
+        .map_err(|_| ShardingError::InvalidArchitecture)?;
     let a = &manifest.architecture;
     if a.profile_id != expected_profile_id
         || a.profile_version != expected_profile_version
@@ -207,13 +235,18 @@ pub fn validate_manifest_json(
 
     let shards = manifest.shards.as_slice();
     for (index, shard) in shards.iter().enumerate() {
-        if shard.index != index as u64 || shard.byte_length == 0 || shard.byte_length > MAX_SHARD_BYTES
+        if shard.index != index as u64
+            || shard.byte_length == 0
+            || shard.byte_length > MAX_SHARD_BYTES
             || !parse_hex_digest(&shard.sha256)
             || shard.path != format!("shards/{}.bin", shard.sha256)
         {
             return Err(ShardingError::InvalidShard);
         }
-        if shards[..index].iter().any(|previous| previous.path == shard.path) {
+        if shards[..index]
+            .iter()
+            .any(|previous| previous.path == shard.path)
+        {
             return Err(ShardingError::InvalidPath);
         }
     }
@@ -233,22 +266,39 @@ pub fn validate_manifest_json(
             .checked_mul(dim1 as u64)
             .and_then(|v| v.checked_mul(4))
             .ok_or(ShardingError::ArithmeticOverflow)?;
-        if dim0 == 0 || dim1 == 0 || dim0 > MAX_DIM || dim1 > MAX_DIM
+        if dim0 == 0
+            || dim1 == 0
+            || dim0 > MAX_DIM
+            || dim1 > MAX_DIM
             || expected_bytes / 4 > MAX_ELEMENTS
             || entry.name != name
             || entry.rank != rank
-            || entry.shape.as_slice() != if rank == 1 { &[dim0][..] } else { &[dim0, dim1][..] }
-            || entry.dtype != DTYPE || entry.layout != LAYOUT
-            || entry.byte_length != expected_bytes || entry.length != expected_bytes
-            || expected_bytes == 0 || expected_bytes > MAX_SHARD_BYTES
+            || entry.shape.as_slice()
+                != if rank == 1 {
+                    &[dim0][..]
+                } else {
+                    &[dim0, dim1][..]
+                }
+            || entry.dtype != DTYPE
+            || entry.layout != LAYOUT
+            || entry.byte_length != expected_bytes
+            || entry.length != expected_bytes
+            || expected_bytes == 0
+            || expected_bytes > MAX_SHARD_BYTES
         {
             return Err(ShardingError::InvalidTensor { index });
         }
 
         // First-fit sequential packing: a tensor is never split and each shard
         // is exactly filled by contiguous canonical tensor ranges.
-        if current_offset.checked_add(expected_bytes).ok_or(ShardingError::ArithmeticOverflow)? > MAX_SHARD_BYTES {
-            if current_offset == 0 { return Err(ShardingError::InvalidPacking { index }); }
+        if current_offset
+            .checked_add(expected_bytes)
+            .ok_or(ShardingError::ArithmeticOverflow)?
+            > MAX_SHARD_BYTES
+        {
+            if current_offset == 0 {
+                return Err(ShardingError::InvalidPacking { index });
+            }
             if shards.get(current_shard).map(|s| s.byte_length) != Some(current_offset) {
                 return Err(ShardingError::InvalidPacking { index });
             }
@@ -258,15 +308,24 @@ pub fn validate_manifest_json(
         if entry.shard_index != current_shard as u64 || entry.offset != current_offset {
             return Err(ShardingError::InvalidPacking { index });
         }
-        current_offset = current_offset.checked_add(expected_bytes).ok_or(ShardingError::ArithmeticOverflow)?;
-        total = total.checked_add(expected_bytes).ok_or(ShardingError::ArithmeticOverflow)?;
+        current_offset = current_offset
+            .checked_add(expected_bytes)
+            .ok_or(ShardingError::ArithmeticOverflow)?;
+        total = total
+            .checked_add(expected_bytes)
+            .ok_or(ShardingError::ArithmeticOverflow)?;
     }
     if shards.get(current_shard).map(|s| s.byte_length) != Some(current_offset)
         || current_shard + 1 != shards.len()
         || total != manifest.total_tensor_bytes
-        || shards.iter().try_fold(0u64, |sum, s| sum.checked_add(s.byte_length)) != Some(total)
+        || shards
+            .iter()
+            .try_fold(0u64, |sum, s| sum.checked_add(s.byte_length))
+            != Some(total)
     {
-        return Err(ShardingError::InvalidPacking { index: manifest.tensor_directory.as_slice().len() });
+        return Err(ShardingError::InvalidPacking {
+            index: manifest.tensor_directory.as_slice().len(),
+        });
     }
 
     Ok(ValidatedManifest {
@@ -283,7 +342,9 @@ pub struct VerifiedShard<'a> {
 }
 
 impl<'a> VerifiedShard<'a> {
-    pub fn index(&self) -> usize { self.index }
+    pub fn index(&self) -> usize {
+        self.index
+    }
 
     /// Borrow one tensor range only when it belongs to this verified shard.
     /// No full-model buffer or hidden allocation is performed.
@@ -292,13 +353,23 @@ impl<'a> VerifiedShard<'a> {
         manifest: &'m ValidatedManifest,
         tensor_index: usize,
     ) -> Result<&'a [u8], ShardingError> {
-        let entry = manifest.manifest.tensor_directory.as_slice()
-            .get(tensor_index).ok_or(ShardingError::TensorIndexOutOfRange)?;
-        if entry.shard_index != self.index as u64 { return Err(ShardingError::WrongShard); }
+        let entry = manifest
+            .manifest
+            .tensor_directory
+            .as_slice()
+            .get(tensor_index)
+            .ok_or(ShardingError::TensorIndexOutOfRange)?;
+        if entry.shard_index != self.index as u64 {
+            return Err(ShardingError::WrongShard);
+        }
         let start = usize::try_from(entry.offset).map_err(|_| ShardingError::InvalidShardRange)?;
         let len = usize::try_from(entry.length).map_err(|_| ShardingError::InvalidShardRange)?;
-        let end = start.checked_add(len).ok_or(ShardingError::ArithmeticOverflow)?;
-        self.bytes.get(start..end).ok_or(ShardingError::InvalidShardRange)
+        let end = start
+            .checked_add(len)
+            .ok_or(ShardingError::ArithmeticOverflow)?;
+        self.bytes
+            .get(start..end)
+            .ok_or(ShardingError::InvalidShardRange)
     }
 }
 
@@ -308,7 +379,12 @@ pub fn verify_shard<'a>(
     index: usize,
     bytes: &'a [u8],
 ) -> Result<VerifiedShard<'a>, ShardingError> {
-    let shard = manifest.manifest.shards.as_slice().get(index).ok_or(ShardingError::InvalidShard)?;
+    let shard = manifest
+        .manifest
+        .shards
+        .as_slice()
+        .get(index)
+        .ok_or(ShardingError::InvalidShard)?;
     if bytes.len() as u64 != shard.byte_length {
         return Err(ShardingError::ShardLengthMismatch { index });
     }
@@ -326,8 +402,15 @@ mod tests {
 
     fn cfg() -> Config {
         Config {
-            d_model: 16, n_layers: 2, n_heads: 4, n_kv_heads: 2,
-            d_head: 4, d_ff: 32, vocab: 32, max_seq: 8, tied_embedding: true,
+            d_model: 16,
+            n_layers: 2,
+            n_heads: 4,
+            n_kv_heads: 2,
+            d_head: 4,
+            d_ff: 32,
+            vocab: 32,
+            max_seq: 8,
+            tied_embedding: true,
         }
     }
 
@@ -402,15 +485,25 @@ mod tests {
     fn rejects_duplicate_json_keys() {
         let (bytes, _) = fixture();
         let text = core::str::from_utf8(&bytes).unwrap();
-        let duplicate = text.replacen("\"manifest_version\":\"1\"", "\"manifest_version\":\"1\",\"manifest_version\":\"1\"", 1);
-        assert_eq!(validate(duplicate.as_bytes()), Err(ShardingError::InvalidJson));
+        let duplicate = text.replacen(
+            "\"manifest_version\":\"1\"",
+            "\"manifest_version\":\"1\",\"manifest_version\":\"1\"",
+            1,
+        );
+        assert_eq!(
+            validate(duplicate.as_bytes()),
+            Err(ShardingError::InvalidJson)
+        );
     }
 
     #[test]
     fn rejects_unknown_fields() {
         let (bytes, _) = fixture();
         let mut value: Value = serde_json::from_slice(&bytes).unwrap();
-        value.as_object_mut().unwrap().insert("unexpected".into(), json!(true));
+        value
+            .as_object_mut()
+            .unwrap()
+            .insert("unexpected".into(), json!(true));
         let changed = serde_json::to_vec(&value).unwrap();
         assert_eq!(validate(&changed), Err(ShardingError::InvalidJson));
     }
@@ -421,7 +514,10 @@ mod tests {
         let mut value: Value = serde_json::from_slice(&bytes).unwrap();
         value["tensor_directory"][0]["shape"] = json!([1, 512]);
         let changed = serde_json::to_vec(&value).unwrap();
-        assert!(matches!(validate(&changed), Err(ShardingError::InvalidTensor { index: 0 })));
+        assert!(matches!(
+            validate(&changed),
+            Err(ShardingError::InvalidTensor { index: 0 })
+        ));
     }
 
     #[test]
@@ -430,7 +526,10 @@ mod tests {
         let mut value: Value = serde_json::from_slice(&bytes).unwrap();
         value["tensor_directory"][1]["offset"] = json!(0);
         let changed = serde_json::to_vec(&value).unwrap();
-        assert!(matches!(validate(&changed), Err(ShardingError::InvalidPacking { index: 1 })));
+        assert!(matches!(
+            validate(&changed),
+            Err(ShardingError::InvalidPacking { index: 1 })
+        ));
     }
 
     #[test]
@@ -439,13 +538,25 @@ mod tests {
         let manifest = validate(&bytes).unwrap();
         let mut changed = payload.clone();
         changed[0] = 1;
-        assert_eq!(verify_shard(&manifest, 0, &changed), Err(ShardingError::DigestMismatch { index: 0 }));
-        assert_eq!(verify_shard(&manifest, 0, &payload[..payload.len()-1]), Err(ShardingError::ShardLengthMismatch { index: 0 }));
+        assert_eq!(
+            verify_shard(&manifest, 0, &changed),
+            Err(ShardingError::DigestMismatch { index: 0 })
+        );
+        assert_eq!(
+            verify_shard(&manifest, 0, &payload[..payload.len() - 1]),
+            Err(ShardingError::ShardLengthMismatch { index: 0 })
+        );
     }
 
     #[test]
     fn rejects_bom_and_oversized_manifest_before_json_parse() {
-        assert_eq!(validate(&[0xEF,0xBB,0xBF]), Err(ShardingError::BomNotAllowed));
-        assert_eq!(validate(&vec![b' '; MAX_MANIFEST_BYTES + 1]), Err(ShardingError::ManifestTooLarge));
+        assert_eq!(
+            validate(&[0xEF, 0xBB, 0xBF]),
+            Err(ShardingError::BomNotAllowed)
+        );
+        assert_eq!(
+            validate(&vec![b' '; MAX_MANIFEST_BYTES + 1]),
+            Err(ShardingError::ManifestTooLarge)
+        );
     }
 }
