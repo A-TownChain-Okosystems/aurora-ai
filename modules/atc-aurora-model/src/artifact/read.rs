@@ -530,7 +530,7 @@ fn config_from_header(h: &super::Header) -> Result<Config, ReadError> {
 }
 
 /// Erwartete Form eines Tensors an kanonischer Position.
-fn expected_dims(cfg: &Config, index: usize) -> (u32, u32) {
+pub(super) fn expected_dims(cfg: &Config, index: usize) -> (u32, u32) {
     let d = cfg.d_model as u32;
     let q = (cfg.n_heads * cfg.d_head) as u32;
     let kv = (cfg.n_kv_heads * cfg.d_head) as u32;

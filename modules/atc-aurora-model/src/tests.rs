@@ -128,3 +128,26 @@ fn b_18_zaehlung_ist_reproduzierbar() {
     let b = param_count(&Config::ref1()).unwrap();
     assert_eq!(a, b);
 }
+
+/// Aurora-LLM-1B: der freigegebene Zielparameterhaushalt wird aus den
+/// Architekturfeldern abgeleitet und nicht als Konstante vorgetaeuscht.
+#[test]
+fn aurora_1b_parameterzahl_ist_exakt() {
+    let cfg = Config::aurora_1b();
+    assert_eq!(cfg.d_model, 2048);
+    assert_eq!(cfg.n_layers, 20);
+    assert_eq!(cfg.n_heads, 16);
+    assert_eq!(cfg.d_head, 128);
+    assert_eq!(cfg.d_ff, 5632);
+    assert_eq!(cfg.vocab, 4096);
+    assert!(cfg.tied_embedding);
+
+    let b = breakdown(&cfg).expect("Aurora-LLM-1B-Profil ist zulaessig");
+    assert_eq!(b.embedding, 8_388_608);
+    assert_eq!(b.output_projection, 0);
+    assert_eq!(b.attention, 335_544_320);
+    assert_eq!(b.mlp, 692_060_160);
+    assert_eq!(b.block_norms, 81_920);
+    assert_eq!(b.final_norm, 2_048);
+    assert_eq!(param_count(&cfg), Ok(1_036_077_056));
+}
