@@ -69,11 +69,19 @@ section at 1 GiB (`MAX_TENSOR_BYTES`). The 1B f32 tensor payload is
 4,144,308,224 bytes, approximately 3.86 GiB, and therefore exceeds that cap.
 The reader and writer cannot complete a full 1B ATCM round-trip under v1.
 
-This limit is not increased silently in this implementation slice. A separate
-owner-ratified artifact decision is required: either a bounded sharded ATCM
-container/manifest or a versioned ATCM format with an explicit larger resource
-budget and corresponding adversarial tests. Until then, profile counting and
-shape-plan validation are implemented, but full ATCM compatibility is BLOCKED.
+This limit is not increased. The owner has selected **ATCM v1 + a separate,
+versioned bounded tensor-payload sharding manifest** as the architecture path.
+The proposed contract is `ATC-AI-LLM-004` and the schema is
+`docs/schemas/atcm-sharding-manifest-v0.1.schema.json`.
+
+The shard files are raw canonical tensor-payload blobs, not partial `.atcm`
+files: the existing ATCM v1 reader requires the complete canonical tensor
+directory and cannot parse a partial tensor subset. The manifest maps every canonical
+tensor exactly once to a bounded shard range. Every shard is at most 1 GiB;
+ATCM v1 reader/writer code and format remain unchanged. The sharding contract
+and schema are currently proposed; a validating implementation, adversarial
+tests, and deterministic round-trip evidence are still required. G0 remains
+BLOCKED until those gates pass.
 
 ## 3. Existing implementation audit
 
@@ -143,7 +151,7 @@ Job provenance must record:
 
 | Gate | Required evidence | Status |
 |---|---|---|
-| G0 Architecture | exact parameter-count and allocation-free tensor-shape plan | implemented on branch; full ATCM v1 round-trip BLOCKED by 1 GiB cap |
+| G0 Architecture | exact parameter-count, canonical tensor directory, bounded shard writer/reader, manifest validation, deterministic reconstruction | profile/shape plan implemented on PR #72; sharding contract/schema proposed on dependent branch; runtime implementation and tests open |
 | G1 Model viability | 1B allocation + forward/backward smoke test | blocked: GPU path absent |
 | G2 Data | licensed, deduplicated, revision-pinned corpus manifest | open |
 | G3 GPU backend | native backend, parity tests and benchmark | blocked |
@@ -156,8 +164,9 @@ the corresponding gate has evidence.
 
 ## 7. Immediate next implementation slice
 
-1. Add allocation-budget tests for the 1B profile without allocating its weights.
-2. Profile the existing Rust tensor/autograd path on a small GPU-independent
+1. Implement the ATC-AI-LLM-004 validator and bounded raw tensor-payload shard reader/writer behind a separate module; keep ATCM v1 unchanged.
+2. Add allocation-budget and adversarial manifest/shard tests, then prove deterministic reconstruction with small synthetic fixtures and the 1B allocation-free directory plan.
+3. Profile the existing Rust tensor/autograd path on a small GPU-independent
    benchmark and establish a backend boundary without duplicating tensor math.
 3. Design and implement a native GPU backend behind the existing tensor
    authority; require numerical parity against the CPU reference.
