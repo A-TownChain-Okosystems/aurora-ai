@@ -42,7 +42,7 @@ pub enum ShardingError {
     InvalidShardRange,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Architecture {
     profile_id: String,
@@ -60,7 +60,7 @@ struct Architecture {
     layout: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Shard {
     index: u64,
@@ -69,7 +69,7 @@ struct Shard {
     sha256: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct TensorEntry {
     name: String,
@@ -83,7 +83,7 @@ struct TensorEntry {
     length: u64,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Manifest {
     manifest_version: String,
@@ -98,6 +98,7 @@ struct Manifest {
 }
 
 // Never trust an attacker-controlled sequence size_hint for allocation.
+#[derive(Debug, PartialEq, Eq)]
 struct BoundedVec<T, const LIMIT: usize>(Vec<T>);
 
 impl<T, const LIMIT: usize> BoundedVec<T, LIMIT> {
@@ -127,7 +128,7 @@ impl<'de, T: Deserialize<'de>, const LIMIT: usize> Deserialize<'de> for BoundedV
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct ValidatedManifest {
     manifest: Manifest,
     digest: [u8; 32],
@@ -208,7 +209,7 @@ pub fn validate_manifest_json(
     for (index, shard) in shards.iter().enumerate() {
         if shard.index != index as u64 || shard.byte_length == 0 || shard.byte_length > MAX_SHARD_BYTES
             || !parse_hex_digest(&shard.sha256)
-            || shard.path != alloc::format!("shards/{}.bin", shard.sha256)
+            || shard.path != format!("shards/{}.bin", shard.sha256)
         {
             return Err(ShardingError::InvalidShard);
         }
@@ -275,6 +276,7 @@ pub fn validate_manifest_json(
 }
 
 /// A shard whose exact size and AD-FT1 SHA-256 digest have been checked.
+#[derive(Debug, PartialEq, Eq)]
 pub struct VerifiedShard<'a> {
     index: usize,
     bytes: &'a [u8],
