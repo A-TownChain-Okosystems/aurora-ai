@@ -806,7 +806,7 @@ fn aurora_1b_candidate_tensor_shapes_match_parameter_budget_and_atcm_limit() {
         let (dim0, dim1) = super::read::expected_dims(&cfg, index);
         assert!(dim0 > 0 && dim1 > 0, "tensor {index} has a zero dimension");
         let tensor_elements = (dim0 as u64) * (dim1 as u64);
-        assert!(tensor_elements <= super::MAX_ELEMENTS as u64);
+        assert!(tensor_elements <= super::MAX_ELEMENTS);
         elements += tensor_elements;
     }
 
