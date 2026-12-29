@@ -263,11 +263,7 @@ pub fn validate_manifest_json(
             .map_err(|_| ShardingError::InvalidTensor { index })?;
         let (dim0, dim1) = expected_dims(cfg, index);
         let rank = expected_rank(name);
-        let expected_shape = if rank == 1 {
-            [dim0, 0]
-        } else {
-            [dim0, dim1]
-        };
+        let expected_shape = if rank == 1 { [dim0, 0] } else { [dim0, dim1] };
         let expected_shape = if rank == 1 {
             &expected_shape[..1]
         } else {
