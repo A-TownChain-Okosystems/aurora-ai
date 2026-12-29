@@ -263,6 +263,16 @@ pub fn validate_manifest_json(
             .map_err(|_| ShardingError::InvalidTensor { index })?;
         let (dim0, dim1) = expected_dims(cfg, index);
         let rank = expected_rank(name);
+        let expected_shape = if rank == 1 {
+            [dim0, 0]
+        } else {
+            [dim0, dim1]
+        };
+        let expected_shape = if rank == 1 {
+            &expected_shape[..1]
+        } else {
+            &expected_shape[..]
+        };
         let expected_bytes = (dim0 as u64)
             .checked_mul(dim1 as u64)
             .and_then(|v| v.checked_mul(4))
@@ -274,12 +284,7 @@ pub fn validate_manifest_json(
             || expected_bytes / 4 > MAX_ELEMENTS
             || entry.name != name
             || entry.rank != rank
-            || entry.shape.as_slice()
-                != if rank == 1 {
-                    &[dim0][..]
-                } else {
-                    &[dim0, dim1][..]
-                }
+            || entry.shape.as_slice() != expected_shape
             || entry.dtype != DTYPE
             || entry.layout != LAYOUT
             || entry.byte_length != expected_bytes
